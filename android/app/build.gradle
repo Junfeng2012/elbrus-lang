@@ -1,0 +1,27 @@
+apply plugin: 'com.android.application'
+def keyProps = new Properties()
+def keyPropsFile = rootProject.file('keystore.properties')
+if (keyPropsFile.exists()) { keyPropsFile.withInputStream { keyProps.load(it) } }
+android {
+    namespace 'su.kombain.elbruslang'
+    compileSdk 33
+    buildToolsVersion '34.0.0'
+    defaultConfig {
+        applicationId 'su.kombain.elbruslang'
+        minSdk 21
+        targetSdk 33
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            storeFile rootProject.file(keyProps['storeFile'] ?: 'keystore/su-kombain-release.jks')
+            storePassword keyProps['storePassword'] ?: System.getenv('ELBRUS_STORE_PASSWORD') ?: ''
+            keyAlias keyProps['keyAlias'] ?: 'elbrus'
+            keyPassword keyProps['keyPassword'] ?: System.getenv('ELBRUS_KEY_PASSWORD') ?: ''
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { }
